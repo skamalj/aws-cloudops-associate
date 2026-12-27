@@ -4,6 +4,8 @@ Typical first cell of a notebook:
 
     import sys; sys.path.append("..")
     from common import utils as U, catchup as C
+
+Your own settings (AWS profile, Region ...) go in common/settings.py, not here.
 """
 import io
 import json
@@ -22,16 +24,37 @@ TAGS = [{"Key": "project", "Value": PROJECT}]
 TAG_MAP = {"project": PROJECT}
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-REGION = (os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
-          or boto3.session.Session().region_name or "us-east-1")
-session = boto3.session.Session(region_name=REGION)
+from . import settings as S
+
+# ---------------------------------------------------------------------------
+# Configuration: common/settings.py wins over environment variables, which win over defaults.
+# The chosen profile and Region are also written back to os.environ, so that shell commands
+# started from a notebook (!aws ..., terraform, cdk) and any plain boto3 client use them too.
+# ---------------------------------------------------------------------------
+_KEY_VARS = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")
+
+PROFILE = S.AWS_PROFILE or os.environ.get("AWS_PROFILE") or None
+if S.AWS_PROFILE:
+    os.environ["AWS_PROFILE"] = S.AWS_PROFILE
+    for _var in _KEY_VARS:                # keys in the environment would win over a profile in the AWS CLI
+        os.environ.pop(_var, None)
+
+REGION = (S.AWS_REGION or os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+          or boto3.session.Session(profile_name=PROFILE).region_name or "us-east-1")
+os.environ["AWS_REGION"] = os.environ["AWS_DEFAULT_REGION"] = REGION
+
+session = boto3.session.Session(profile_name=PROFILE, region_name=REGION)
+boto3.setup_default_session(profile_name=PROFILE, region_name=REGION)
+
 # Second Region for cross-Region exercises (replication, disaster recovery, StackSets).
-DR_REGION = os.environ.get("CLOUDOPS_DR_REGION", "us-west-2" if REGION != "us-west-2" else "us-east-1")
+DR_REGION = (S.DR_REGION or os.environ.get("CLOUDOPS_DR_REGION")
+             or ("us-west-2" if REGION != "us-west-2" else "us-east-1"))
 
 # Costly cells (or cells that need a manual prerequisite) only run when this is True.
-RUN_EXPENSIVE = os.environ.get("RUN_EXPENSIVE", "false").lower() == "true"
+RUN_EXPENSIVE = (S.RUN_EXPENSIVE if S.RUN_EXPENSIVE is not None
+                 else os.environ.get("RUN_EXPENSIVE", "false").lower() == "true")
 
-INSTANCE_TYPE = os.environ.get("CLOUDOPS_INSTANCE_TYPE", "t3.micro")
+INSTANCE_TYPE = S.INSTANCE_TYPE or os.environ.get("CLOUDOPS_INSTANCE_TYPE", "t3.micro")
 AMI_PARAMETER = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 
 _clients = {}
@@ -52,9 +75,18 @@ def account_id():
     return _cache["account"]
 
 
+def whoami():
+    """Print which profile, account, identity and Regions the notebooks are using."""
+    ident = client("sts").get_caller_identity()
+    print("Profile:", PROFILE or "(none: default credential chain)")
+    print("Account:", ident["Account"])
+    print("Caller :", ident["Arn"])
+    print("Region :", REGION, "| second Region:", DR_REGION)
+
+
 def bucket():
     """Name of the practice bucket (created by 00_setup)."""
-    return os.environ.get("CLOUDOPS_BUCKET", f"{PREFIX}-soa-{account_id()}-{REGION}")
+    return S.BUCKET or os.environ.get("CLOUDOPS_BUCKET") or f"{PREFIX}-soa-{account_id()}-{REGION}"
 
 
 def s3_uri(key=""):

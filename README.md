@@ -165,9 +165,7 @@ git clone https://github.com/skamalj/aws-cloudops-associate.git && cd aws-cloudo
 uv sync
 ```
 
-```bash
-export AWS_REGION=us-east-1
-```
+Set your AWS profile and Region in `common/settings.py` (see Configuration below).
 
 ```bash
 uv run jupyter lab
@@ -179,15 +177,25 @@ Run `00_setup/00_environment_setup.ipynb`, then continue with 1.1a.
 notebook directly: its catch-up cell (`C.ensure_...`) builds what is missing. The first build of the
 database takes about 10 minutes.
 
-**Configuration** (optional environment variables)
+**Configuration: edit `common/settings.py`**
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `AWS_REGION` | CLI profile Region, else `us-east-1` | Region for everything |
-| `CLOUDOPS_DR_REGION` | `us-west-2` (or `us-east-1`) | Second Region for replication, DR and StackSets |
-| `CLOUDOPS_BUCKET` | `cloudops-soa-<account>-<region>` | Practice bucket |
-| `CLOUDOPS_INSTANCE_TYPE` | `t3.micro` | Instance type of the web servers |
-| `RUN_EXPENSIVE` | `false` | `true` runs 🔒 cells |
+All settings are in one file, [`common/settings.py`](common/settings.py). Every notebook imports the
+shared helpers first, and they read this file. A value set there **overrides** the environment variable.
+
+| Setting in `settings.py` | Environment variable it overrides | Default | Meaning |
+|---|---|---|---|
+| `AWS_PROFILE` | `AWS_PROFILE` | default credential chain | AWS CLI profile to use |
+| `AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | the profile's Region, else `us-east-1` | Region for everything |
+| `DR_REGION` | `CLOUDOPS_DR_REGION` | `us-west-2` (or `us-east-1`) | Second Region for replication, DR and StackSets |
+| `BUCKET` | `CLOUDOPS_BUCKET` | `cloudops-soa-<account>-<region>` | Practice bucket |
+| `INSTANCE_TYPE` | `CLOUDOPS_INSTANCE_TYPE` | `t3.micro` | Instance type of the web servers |
+| `RUN_EXPENSIVE` | `RUN_EXPENSIVE` | `False` | `True` runs 🔒 cells |
+
+- When `AWS_PROFILE` is set in the file, access keys in the environment (`AWS_ACCESS_KEY_ID` ...) are
+  ignored inside the notebooks, so the profile is the one really in use.
+- The profile and Region also apply to shell commands the notebooks start (`!aws ...`, Terraform, CDK).
+- Restart the kernel after editing the file. The first cell of each notebook prints the profile, Region
+  and bucket in use; `U.whoami()` also shows the account and identity.
 
 ## Shared infrastructure
 
@@ -250,7 +258,8 @@ domain4_security_compliance/      8 core notebooks + deep_dives/
 domain5_networking_delivery/      6 core notebooks + deep_dives/
 99_cleanup/                       teardown notebook (run last)
 common/
-  utils.py              configuration and helpers (imported as U)
+  settings.py           YOUR settings: AWS profile, Region ... (edit this)
+  utils.py              helpers; applies settings.py (imported as U)
   catchup.py            ensure_* functions for the shared infrastructure (C)
   monitoring.py         catch-up helpers for the Domain 1 notebooks (M)
   netlab.py             the troubleshooting network lab for 5.3a / 5.3b (N)
