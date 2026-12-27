@@ -33,9 +33,10 @@ from . import settings as S
 # ---------------------------------------------------------------------------
 _KEY_VARS = ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN")
 
-PROFILE = S.AWS_PROFILE or os.environ.get("AWS_PROFILE") or None
+PROFILE = (S.AWS_PROFILE or os.environ.get("AWS_PROFILE") or os.environ.get("AWS_DEFAULT_PROFILE") or None)
+if PROFILE:
+    os.environ["AWS_PROFILE"] = os.environ["AWS_DEFAULT_PROFILE"] = PROFILE
 if S.AWS_PROFILE:
-    os.environ["AWS_PROFILE"] = S.AWS_PROFILE
     for _var in _KEY_VARS:                # keys in the environment would win over a profile in the AWS CLI
         os.environ.pop(_var, None)
 

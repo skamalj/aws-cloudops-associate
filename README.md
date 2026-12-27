@@ -184,7 +184,7 @@ shared helpers first, and they read this file. A value set there **overrides** t
 
 | Setting in `settings.py` | Environment variable it overrides | Default | Meaning |
 |---|---|---|---|
-| `AWS_PROFILE` | `AWS_PROFILE` | default credential chain | AWS CLI profile to use |
+| `AWS_PROFILE` | `AWS_PROFILE`, `AWS_DEFAULT_PROFILE` | default credential chain | AWS CLI profile to use |
 | `AWS_REGION` | `AWS_REGION`, `AWS_DEFAULT_REGION` | the profile's Region, else `us-east-1` | Region for everything |
 | `DR_REGION` | `CLOUDOPS_DR_REGION` | `us-west-2` (or `us-east-1`) | Second Region for replication, DR and StackSets |
 | `BUCKET` | `CLOUDOPS_BUCKET` | `cloudops-soa-<account>-<region>` | Practice bucket |

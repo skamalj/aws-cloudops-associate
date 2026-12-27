@@ -8,8 +8,9 @@ After changing this file, restart the notebook kernel (Kernel -> Restart) so it 
 """
 
 # AWS CLI profile to use (a name from ~/.aws/config or ~/.aws/credentials), for example "sandbox".
-# Overrides the AWS_PROFILE environment variable. When a profile is set here, access keys found in
-# the environment (AWS_ACCESS_KEY_ID ...) are ignored, so the profile really is the one in use.
+# Overrides the AWS_PROFILE and AWS_DEFAULT_PROFILE environment variables (both are set to this
+# value). When a profile is set here, access keys found in the environment (AWS_ACCESS_KEY_ID ...)
+# are ignored, so the profile really is the one in use.
 AWS_PROFILE = None
 
 # Region for everything. Overrides AWS_REGION / AWS_DEFAULT_REGION.
