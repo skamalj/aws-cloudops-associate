@@ -1,0 +1,144 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: SafeDrive CloudOps practice - troubleshooting lab (VPC A with a public and a private subnet, VPC B with a private subnet)
+
+Resources:
+  VpcA:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.40.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-a}
+
+  VpcB:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.41.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-b}
+
+  InternetGatewayA:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-a-igw}
+
+  GatewayAttachmentA:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref VpcA
+      InternetGatewayId: !Ref InternetGatewayA
+
+  PublicSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcA
+      CidrBlock: 10.40.0.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      MapPublicIpOnLaunch: true
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-a-public}
+
+  PrivateSubnetA:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcA
+      CidrBlock: 10.40.10.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-a-private}
+
+  PrivateSubnetB:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VpcB
+      CidrBlock: 10.41.10.0/24
+      AvailabilityZone: !Select [0, !GetAZs ""]
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-b-private}
+
+  PublicRouteTableA:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VpcA
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-a-public-rt}
+
+  PublicDefaultRouteA:
+    Type: AWS::EC2::Route
+    DependsOn: GatewayAttachmentA
+    Properties:
+      RouteTableId: !Ref PublicRouteTableA
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGatewayA
+
+  PublicAssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PublicSubnetA, RouteTableId: !Ref PublicRouteTableA}
+
+  PrivateRouteTableA:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VpcA
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-a-private-rt}
+
+  PrivateAssocA:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnetA, RouteTableId: !Ref PrivateRouteTableA}
+
+  RouteTableB:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VpcB
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-b-rt}
+
+  AssocB:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties: {SubnetId: !Ref PrivateSubnetB, RouteTableId: !Ref RouteTableB}
+
+  ClientSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Lab client instance - no inbound rules (the notebook adds HTTP from your IP)
+      VpcId: !Ref VpcA
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-client-sg}
+
+  ServerSecurityGroupA:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Lab server in VPC A - HTTP from both lab VPCs
+      VpcId: !Ref VpcA
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 10.40.0.0/15}
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-server-a-sg}
+
+  ServerSecurityGroupB:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Lab server in VPC B - HTTP from both lab VPCs
+      VpcId: !Ref VpcB
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, CidrIp: 10.40.0.0/15}
+      Tags:
+        - {Key: Name, Value: cloudops-tshoot-server-b-sg}
+
+Outputs:
+  VpcA: {Value: !Ref VpcA}
+  VpcB: {Value: !Ref VpcB}
+  InternetGatewayA: {Value: !Ref InternetGatewayA}
+  PublicSubnetA: {Value: !Ref PublicSubnetA}
+  PrivateSubnetA: {Value: !Ref PrivateSubnetA}
+  PrivateSubnetB: {Value: !Ref PrivateSubnetB}
+  PublicRouteTableA: {Value: !Ref PublicRouteTableA}
+  PrivateRouteTableA: {Value: !Ref PrivateRouteTableA}
+  RouteTableB: {Value: !Ref RouteTableB}
+  ClientSecurityGroup: {Value: !Ref ClientSecurityGroup}
+  ServerSecurityGroupA: {Value: !Ref ServerSecurityGroupA}
+  ServerSecurityGroupB: {Value: !Ref ServerSecurityGroupB}
