@@ -1,0 +1,21 @@
+[project]
+name = "aws-cloudops-associate"
+version = "0.1.0"
+description = "Practice notebooks for the AWS Certified CloudOps Engineer - Associate (SOA-C03) exam"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "boto3>=1.42",
+    "pandas",
+    "matplotlib",
+    "requests",
+    "pyyaml",
+    "jupyterlab",
+    "ipykernel",
+]
+
+[tool.uv]
+package = false                  # a folder of notebooks, not an installable package
+
+[dependency-groups]
+dev = ["jupytext", "cfn-lint", "pyflakes"]   # only for tools/ and template linting
