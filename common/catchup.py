@@ -11,6 +11,8 @@ directly without running the earlier ones.
     C.ensure_alert_topic()    SNS topic for operational alerts (cloudops-alerts)
 """
 import base64
+import hashlib
+import json
 import os
 import time
 
@@ -98,12 +100,17 @@ def ensure_instance_profile():
 
 def ensure_lambda_role(extra_actions=()):
     """A basic Lambda execution role (CloudWatch Logs), plus optional extra actions on all resources."""
-    inline = None
-    if extra_actions:
-        inline = {"Version": "2012-10-17", "Statement": [
-            {"Effect": "Allow", "Action": list(extra_actions), "Resource": "*"}]}
-    return U.ensure_role(LAMBDA_ROLE, ["lambda"], inline=inline, managed=[
+    arn = U.ensure_role(LAMBDA_ROLE, ["lambda"], managed=[
         "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"])
+    if extra_actions:
+        # One inline policy per distinct set of actions, so notebooks add to the role
+        # instead of replacing what another notebook granted.
+        actions = sorted(extra_actions)
+        suffix = hashlib.sha1(",".join(actions).encode()).hexdigest()[:8]
+        policy = {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": actions, "Resource": "*"}]}
+        U.client("iam").put_role_policy(RoleName=LAMBDA_ROLE, PolicyName=f"cloudops-lambda-extra-{suffix}",
+                                        PolicyDocument=json.dumps(policy))
+    return arn
 
 
 # ---------------------------------------------------------------------------
