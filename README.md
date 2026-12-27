@@ -1,6 +1,6 @@
 # AWS Certified CloudOps Engineer - Associate (SOA-C03) practice notebooks
 
-Hands-on Jupyter notebooks that follow the
+Hands-on Jupyter notebooks, sized for **4 weeks at about 7 hours a week**, that follow the
 [SOA-C03 exam guide](https://docs.aws.amazon.com/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.html)
 skill by skill, built around one continuous story. Every skill is practised on real AWS services.
 
@@ -43,56 +43,93 @@ what is hands-on, what is off by default and what is notes only. It also maps th
 [AWS CloudOps Engineer Learning Plan](https://skillbuilder.aws/learning-plan/BZJS8KQ916/aws-cloudops-engineer-learning-plan-includes-labs/8ZFKBMAMFH)
 to notebooks.
 
-## Notebooks (36, plus setup and teardown)
+## Core notebooks (36, plus setup and teardown)
 
-| # | Notebook | Skills | What you do |
+| # | Notebook | Skills | What you do | Core time |
+|---|---|---|---|---|
+| 00 | `00_setup/00_environment_setup` | - | Bucket, base network, first web server. **Run first.** | 20 min |
+| 1.1a | `1.1a_monitoring_logging` | 1.1.1, 1.1.2 | Metrics, logs, CloudTrail, Managed Prometheus, the CloudWatch agent | 55 min |
+| 1.1b | `1.1b_alarms_dashboards_notifications` | 1.1.3 - 1.1.5 | Alarms and composite alarms, dashboards, SNS | 55 min |
+| 1.2a | `1.2a_remediation_eventbridge` | 1.2.1, 1.2.2 | Three automatic remediations; EventBridge route, enrich, deliver, troubleshoot | 1 h 00 |
+| 1.2b | `1.2b_automation_runbooks` | 1.2.3 | Systems Manager Automation runbooks | 32 min |
+| 1.3a | `1.3a_compute_performance` | 1.3.1 | Rightsizing, Compute Optimizer, tags, Lambda and ECS tuning | 50 min |
+| 1.3b | `1.3b_storage_performance` | 1.3.2, 1.3.3 | EBS volume types and metrics, S3 transfer and lifecycle | 45 min |
+| 1.3c | `1.3c_shared_storage_database_performance` | 1.3.4, 1.3.5 | EFS, FSx, S3 Files; RDS metrics, Database Insights, RDS Proxy | 55 min |
+| 1.3d | `1.3d_ec2_capabilities` | 1.3.6 | Placement groups, enhanced networking, status checks | 25 min |
+| 2.1a | `2.1a_scaling_compute` | 2.1.1 | EC2 Auto Scaling in depth, Lambda and ECS scaling | 1 h 00 |
+| 2.1b | `2.1b_caching_database_scaling` | 2.1.2, 2.1.3 | CloudFront and ElastiCache caching; RDS, Aurora, DynamoDB scaling | 1 h 05 |
+| 2.2a | `2.2a_load_balancer_route53_health` | 2.2.1 | Load balancer and Route 53 health checks, 502 / 503 / 504 | 1 h 00 |
+| 2.2b | `2.2b_fault_tolerance` | 2.2.2 | Multi-AZ failover, losing an instance and an AZ, zonal shift | 45 min |
+| 2.3a | `2.3a_backup_restore` | 2.3.1, 2.3.2 | AWS Backup, point-in-time restore | 1 h 05 |
+| 2.3b | `2.3b_versioning_dr` | 2.3.3, 2.3.4 | S3 versioning and replication, a pilot-light DR drill | 45 min |
+| 3.1a | `3.1a_images` | 3.1.1 | AMIs, EC2 Image Builder, Amazon ECR | 40 min |
+| 3.1b | `3.1b_cloudformation_cdk` | 3.1.2 | CloudFormation in depth, AWS CDK | 1 h 00 |
+| 3.1c | `3.1c_deployment_issues` | 3.1.3 | Seven failed deployments to diagnose and fix | 45 min |
+| 3.1d | `3.1d_stacksets_ram` | 3.1.4 | StackSets across Regions, AWS RAM | 30 min |
+| 3.1e | `3.1e_deployment_strategies` | 3.1.5 | Instance refresh, Lambda canary, CodeDeploy with rollback | 40 min |
+| 3.1f | `3.1f_terraform_git` | 3.1.6 | Terraform state and workflow, Git-driven pipeline | 30 min |
+| 3.2a | `3.2a_systems_manager` | 3.2.1 | Run Command, State Manager, Patch Manager, Session Manager | 55 min |
+| 3.2b | `3.2b_event_driven_automation` | 3.2.2 | Lambda, S3 event notifications, Scheduler, Step Functions | 40 min |
+| 4.1a | `4.1a_iam_features` | 4.1.1 | MFA, roles, federation, resource policies, conditions | 45 min |
+| 4.1b | `4.1b_troubleshoot_access` | 4.1.2 | Access denied: CloudTrail, policy simulator, Access Analyzer | 30 min |
+| 4.1c | `4.1c_multi_account_trusted_advisor` | 4.1.3, 4.1.4 | Organizations and SCPs, Trusted Advisor remediation | 30 min |
+| 4.1d | `4.1d_continuous_compliance` | 4.1.5 | AWS Config rules, remediation, conformance packs, Region controls | 30 min |
+| 4.2a | `4.2a_data_classification` | 4.2.1 | Classification tags, ABAC, Macie | 20 min |
+| 4.2b | `4.2b_encryption_at_rest_kms` | 4.2.2 | AWS KMS in depth, encrypting S3, EBS, EFS | 40 min |
+| 4.2c | `4.2c_encryption_in_transit_secrets` | 4.2.3, 4.2.4 | ACM and TLS, Secrets Manager, Parameter Store | 38 min |
+| 4.2d | `4.2d_security_findings_remediation` | 4.2.5 | GuardDuty, Security Hub, Inspector, Config findings | 23 min |
+| 5.1a | `5.1a_vpc_connectivity` | 5.1.1, 5.1.2 | Build a VPC; endpoints, PrivateLink, peering | 1 h 00 |
+| 5.1b | `5.1b_network_protection_cost` | 5.1.3, 5.1.4 | Audit WAF, DNS Firewall, Shield, Network Firewall; network cost | 35 min |
+| 5.2a | `5.2a_dns_route53_resolver` | 5.2.1, 5.2.2 | Private zones, Resolver endpoints, every routing policy | 45 min |
+| 5.2b | `5.2b_cloudfront_global_accelerator` | 5.2.3 | CloudFront distribution, Global Accelerator | 35 min |
+| 5.3a | `5.3a_vpc_troubleshooting_logs` | 5.3.1, 5.3.2 | Eight network faults to fix; flow, ELB, WAF, CloudFront, container logs | 1 h 03 |
+| 5.3b | `5.3b_cdn_hybrid_network_monitoring` | 5.3.3 - 5.3.5 | CloudFront caching problems, VPN, CloudWatch network monitoring | 48 min |
+| 99 | `99_cleanup/99_teardown` | - | Deletes everything. **Run last.** | 10 min |
+
+## The 4-week plan (about 7 hours a week)
+
+The **core notebooks** are sized to finish the whole exam guide in 4 weeks at about 7 hours a week.
+Each core notebook states its time in the header (⏱), including waiting time.
+
+| Week | Notebooks | Focus | Time |
 |---|---|---|---|
-| 00 | `00_setup/00_environment_setup` | - | Bucket, base network, first web server. **Run first.** |
-| 1.1a | `1.1a_monitoring_logging` | 1.1.1, 1.1.2 | Metrics, logs, CloudTrail, Managed Prometheus, the CloudWatch agent |
-| 1.1b | `1.1b_alarms_dashboards_notifications` | 1.1.3 - 1.1.5 | Alarms and composite alarms, dashboards, SNS |
-| 1.2a | `1.2a_remediation_eventbridge` | 1.2.1, 1.2.2 | Three automatic remediations; EventBridge route, enrich, deliver, troubleshoot |
-| 1.2b | `1.2b_automation_runbooks` | 1.2.3 | Systems Manager Automation runbooks |
-| 1.3a | `1.3a_compute_performance` | 1.3.1 | Rightsizing, Compute Optimizer, tags, Lambda and ECS tuning |
-| 1.3b | `1.3b_storage_performance` | 1.3.2, 1.3.3 | EBS volume types and metrics, S3 transfer and lifecycle |
-| 1.3c | `1.3c_shared_storage_database_performance` | 1.3.4, 1.3.5 | EFS, FSx, S3 Files; RDS metrics, Database Insights, RDS Proxy |
-| 1.3d | `1.3d_ec2_capabilities` | 1.3.6 | Placement groups, enhanced networking, status checks |
-| 2.1a | `2.1a_scaling_compute` | 2.1.1 | EC2 Auto Scaling in depth, Lambda and ECS scaling |
-| 2.1b | `2.1b_caching_database_scaling` | 2.1.2, 2.1.3 | CloudFront and ElastiCache caching; RDS, Aurora, DynamoDB scaling |
-| 2.2a | `2.2a_load_balancer_route53_health` | 2.2.1 | Load balancer and Route 53 health checks, 502 / 503 / 504 |
-| 2.2b | `2.2b_fault_tolerance` | 2.2.2 | Multi-AZ failover, losing an instance and an AZ, zonal shift |
-| 2.3a | `2.3a_backup_restore` | 2.3.1, 2.3.2 | AWS Backup, point-in-time restore |
-| 2.3b | `2.3b_versioning_dr` | 2.3.3, 2.3.4 | S3 versioning and replication, a pilot-light DR drill |
-| 3.1a | `3.1a_images` | 3.1.1 | AMIs, EC2 Image Builder, Amazon ECR |
-| 3.1b | `3.1b_cloudformation_cdk` | 3.1.2 | CloudFormation in depth, AWS CDK |
-| 3.1c | `3.1c_deployment_issues` | 3.1.3 | Seven failed deployments to diagnose and fix |
-| 3.1d | `3.1d_stacksets_ram` | 3.1.4 | StackSets across Regions, AWS RAM |
-| 3.1e | `3.1e_deployment_strategies` | 3.1.5 | Instance refresh, Lambda canary, CodeDeploy with rollback |
-| 3.1f | `3.1f_terraform_git` | 3.1.6 | Terraform state and workflow, Git-driven pipeline |
-| 3.2a | `3.2a_systems_manager` | 3.2.1 | Run Command, State Manager, Patch Manager, Session Manager |
-| 3.2b | `3.2b_event_driven_automation` | 3.2.2 | Lambda, S3 event notifications, Scheduler, Step Functions |
-| 4.1a | `4.1a_iam_features` | 4.1.1 | MFA, roles, federation, resource policies, conditions |
-| 4.1b | `4.1b_troubleshoot_access` | 4.1.2 | Access denied: CloudTrail, policy simulator, Access Analyzer |
-| 4.1c | `4.1c_multi_account_trusted_advisor` | 4.1.3, 4.1.4 | Organizations and SCPs, Trusted Advisor remediation |
-| 4.1d | `4.1d_continuous_compliance` | 4.1.5 | AWS Config rules, remediation, conformance packs, Region controls |
-| 4.2a | `4.2a_data_classification` | 4.2.1 | Classification tags, ABAC, Macie |
-| 4.2b | `4.2b_encryption_at_rest_kms` | 4.2.2 | AWS KMS in depth, encrypting S3, EBS, EFS |
-| 4.2c | `4.2c_encryption_in_transit_secrets` | 4.2.3, 4.2.4 | ACM and TLS, Secrets Manager, Parameter Store |
-| 4.2d | `4.2d_security_findings_remediation` | 4.2.5 | GuardDuty, Security Hub, Inspector, Config findings |
-| 5.1a | `5.1a_vpc_connectivity` | 5.1.1, 5.1.2 | Build a VPC; endpoints, PrivateLink, peering |
-| 5.1b | `5.1b_network_protection_cost` | 5.1.3, 5.1.4 | Audit WAF, DNS Firewall, Shield, Network Firewall; network cost |
-| 5.2a | `5.2a_dns_route53_resolver` | 5.2.1, 5.2.2 | Private zones, Resolver endpoints, every routing policy |
-| 5.2b | `5.2b_cloudfront_global_accelerator` | 5.2.3 | CloudFront distribution, Global Accelerator |
-| 5.3a | `5.3a_vpc_troubleshooting_logs` | 5.3.1, 5.3.2 | Eight network faults to fix; flow, ELB, WAF, CloudFront, container logs |
-| 5.3b | `5.3b_cdn_hybrid_network_monitoring` | 5.3.3 - 5.3.5 | CloudFront caching problems, VPN, CloudWatch network monitoring |
-| 99 | `99_cleanup/99_teardown` | - | Deletes everything. **Run last.** |
+| 1 | 00, 1.1a, 1.1b, 1.2a, 1.2b, 1.3a, 1.3b, 1.3c, 1.3d | Setup, then Domain 1: monitoring, remediation, performance | 6 h 37 |
+| 2 | 2.1a, 2.1b, 2.2a, 2.2b, 2.3a, 2.3b, 3.1a | Domain 2: scaling, high availability, backup and DR; images | 6 h 20 |
+| 3 | 3.1b, 3.1c, 3.1d, 3.1e, 3.1f, 3.2a, 3.2b, 4.1a, 4.1b, 4.1c, 4.1d | Rest of Domain 3: infrastructure as code, deployment, automation; IAM and compliance | 7 h 15 |
+| 4 | 4.2a, 4.2b, 4.2c, 4.2d, 5.1a, 5.1b, 5.2a, 5.2b, 5.3a, 5.3b, 99 | Data protection; Domain 5: networking; teardown | 6 h 57 |
+| | | **Total** | **27 h 09** |
+
+- That leaves about 51 minutes of the 28 hours for re-doing quizzes and for cells that need a second run.
+- The times are estimates from the content and the waits of each notebook. **Nobody has timed a real
+  run**, so treat the first notebooks as a calibration and adjust.
+- Several notebooks start a slow resource early (a database restore, a CloudFront distribution, a
+  Multi-AZ conversion) and use it later. Keep going while it builds; do not wait for it.
+- Use a spare 5 minutes for the quiz at the end of each notebook.
+
+### Core notebooks and deep dives
+
+Every topic exists twice:
+
+| | Core notebook | Deep dive |
+|---|---|---|
+| Where | `domainN_.../<name>.ipynb` | `domainN_.../deep_dives/<name>_deepdive.ipynb` |
+| Purpose | Covers every skill of the exam guide with one representative exercise per part of the skill | The other variants, more break-and-fix cases, slow or costly exercises, most 🔒 cells |
+| When | The 4-week plan | Optional: after the 4 weeks, or for a domain where your practice-exam score is weak |
+| Size | about 2,200 cells in 36 notebooks | about 4,400 cells in 36 notebooks |
+
+Each skill section in a core notebook starts with a table showing what is covered **here** and what is
+in the **deep dive**, and ends with a `➡️ Deep dive:` line. Deep dives run on their own, but several
+reuse the core's resource names: **run the core notebook's Cleanup before starting its deep dive**
+(each deep dive's header says when this matters).
 
 ## How each notebook is organised
 
-1. **Header** - the story chapter, the task statement and the skills covered.
+1. **Header** - the story chapter, the task statement, the skills covered and the time it takes (⏱).
 2. **Key points for the exam** - a few bullets and "choose X when ..." tables.
 3. **Setup and catch-up cell** - builds any shared infrastructure that is missing.
 4. **One section per skill**, in exam-guide order, with the skill ID in the heading. Each section starts
-   with a table, **"What the skill asks → where it is covered"**, so every word of the skill is accounted for.
+   with a table, **"What the skill asks → where it is covered"** (core and deep dive), so every word of the
+   skill is accounted for.
    Code cells are small and do one thing each.
    - Troubleshooting skills are **break and fix**: a resource is misconfigured on purpose, you see the
      symptom, diagnose it with the AWS tool the exam expects, fix it and confirm.
@@ -206,11 +243,11 @@ Nothing was run against AWS, so check these first if something fails:
 
 ```
 00_setup/                         setup notebook (run first)
-domain1_monitoring_performance/   8 notebooks
-domain2_reliability_continuity/   6 notebooks
-domain3_deployment_automation/    8 notebooks
-domain4_security_compliance/      8 notebooks
-domain5_networking_delivery/      6 notebooks
+domain1_monitoring_performance/   8 core notebooks + deep_dives/
+domain2_reliability_continuity/   6 core notebooks + deep_dives/
+domain3_deployment_automation/    8 core notebooks + deep_dives/
+domain4_security_compliance/      8 core notebooks + deep_dives/
+domain5_networking_delivery/      6 core notebooks + deep_dives/
 99_cleanup/                       teardown notebook (run last)
 common/
   utils.py              configuration and helpers (imported as U)

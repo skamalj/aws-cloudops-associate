@@ -7,6 +7,9 @@ Source: [AWS Certified CloudOps Engineer - Associate (SOA-C03) exam guide](https
   This was checked by script: all 53 IDs are present, each in exactly one notebook.
 - Every skill section starts with a table, **"What the skill asks → where it is covered"**, that maps each
   part of the skill's wording to a sub-section.
+- Each topic has a **core notebook** (the 4-week plan) and an optional **deep dive** in `deep_dives/`. The
+  tables below describe the two together; the table at the top of each skill section in the core notebook
+  says which parts are in the core and which are in the deep dive. All 53 skills have a section in both.
 - ✅ hands-on on AWS · 🔒 real code, off by default (cost, or needs an organization, a second account, a
   domain or a paid support plan) · 📝 notes only.
 
