@@ -10,6 +10,7 @@ dependencies = [
     "matplotlib",
     "requests",
     "pyyaml",
+    "cryptography",          # certificates and signed URLs in 4.2c and 5.2b
     "jupyterlab",
     "ipykernel",
 ]
